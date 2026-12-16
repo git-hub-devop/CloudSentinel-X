@@ -30,6 +30,15 @@ jobs:
       - name: Build Docker image
         run: docker build -t cloudsentinel-x:latest .
 
+      - name: Trivy security scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: 'cloudsentinel-x:latest'
+          format: 'table'
+          exit-code: '1'
+          scanners: 'vuln'
+          severity: 'HIGH,CRITICAL'
+
       - name: Run Docker container
         run: docker run -d --name cloudsentinel-x -p 5000:5000 cloudsentinel-x:latest
 
@@ -41,7 +50,7 @@ jobs:
 
       - name: Display container logs on failure
         if: failure()
-        run: docker logs cloudsentinel-x
+        run: docker logs cloudsentinel-x || true
 
       - name: Cleanup container
         if: always()
